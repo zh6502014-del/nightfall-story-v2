@@ -116,6 +116,10 @@ async function handle(req, url, event) {
       }
       return range ? ranged(hit, range) : hit;
     }
+    // Audio that is not cached yet: pass the player's range request straight through so it plays while downloading.
+    // (Going through fromNetwork + ranged would hold back the first note until the whole file has arrived.)
+    // The cached copy comes later from the background preload, which asks for the whole file without a range.
+    if (range && /\.(mp3|ogg|wav)$/i.test(key)) return fetch(req);
     const res = await fromNetwork(key, cache);
     return range ? ranged(res, range) : res;
   } catch (e) {
